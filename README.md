@@ -1,7 +1,7 @@
 # Monocular depth estimation for autonomous robots, indoors and outdoors
 
 Group research project for Computer Vision & Perceptive AI (VGU, 2026/27).
-Members: Trinh The Hao, Pham Minh Hieu, Trung Doan, Nguyen Dung.
+Members: Trịnh Thế Hào, Phạm Minh Hiếu, Đoàn Minh Trung, Nguyễn Dũng.
 
 - **Results page:** https://trung2204.github.io/cvpai-group-project/. Its source is `docs/index.html`, and its drawings are in `docs/images/`.
 - **PDF report, video:** TODO by G5 (2 March 2027)
