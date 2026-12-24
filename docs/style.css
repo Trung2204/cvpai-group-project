@@ -31,11 +31,11 @@ mark { background: var(--todo); color: inherit; padding: 1px 5px; border-radius:
 a:not([href]) { color: var(--soft); }
 a:not([href])::after { content: " (to come)"; }
 
-/* Landing page: one block per assignment */
-.work { border-top: 1px solid var(--line); padding: 20px 0; }
-.work h3 { margin: 0; font-size: 21px; }
-.work p { margin: 2px 0 8px; color: var(--soft); }
-.links { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; padding: 0; list-style: none; }
+/* Page header: one-sentence summary and links to the members' own pages */
+header .lead { font-size: 21px; line-height: 1.4; margin: 14px 0; }
+.team { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 14px; padding: 0; }
+.team a { display: block; padding: 7px 14px; background: #fff; border-radius: 6px; text-decoration: none; }
+.team a:hover, .team a:focus-visible { background: var(--link); color: #fff; }
 
 /* Tables and figures in the reports */
 .scroll { overflow-x: auto; }
@@ -44,3 +44,9 @@ th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); text-ali
 figure { margin: 24px 0; }
 img { max-width: 100%; height: auto; }
 figcaption, caption { color: var(--soft); font-size: 15px; text-align: left; }
+/* On a phone, wide tables and drawings scroll sideways instead of shrinking */
+@media (max-width: 700px) {
+  .scroll table { min-width: 640px; }
+  img.wide { max-width: none; width: 640px; }
+}
+main li { margin-bottom: 6px; }

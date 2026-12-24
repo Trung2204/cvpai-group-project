@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" text-anchor="middle">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#566673"/></marker></defs>
+  <path d="M188 70C215 70 215 105 240 105" fill="none" stroke="#566673" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M188 180C215 180 215 145 240 145" fill="none" stroke="#566673" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M428 105C455 105 455 70 480 70" fill="none" stroke="#566673" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M428 145C455 145 455 180 480 180" fill="none" stroke="#566673" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M658 70C685 70 685 105 710 105" fill="none" stroke="#566673" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M658 180C685 180 685 145 710 145" fill="none" stroke="#566673" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="16" y="30" width="170" height="80" rx="8" fill="#cdeef6"/>
+  <text x="101.0" y="65" fill="#1d2b36" font-weight="600">NYU Depth V2</text>
+  <text x="101.0" y="87" fill="#1d2b36">indoor</text>
+  <rect x="16" y="140" width="170" height="80" rx="8" fill="#cdeef6"/>
+  <text x="101.0" y="175" fill="#1d2b36" font-weight="600">KITTI</text>
+  <text x="101.0" y="197" fill="#1d2b36">outdoor</text>
+  <rect x="246" y="45" width="180" height="160" rx="8" fill="#0a62b8"/>
+  <text x="336.0" y="98" fill="#ffffff" font-weight="600">Pretrained models</text>
+  <text x="336.0" y="120" fill="#ffffff">UniDepth</text>
+  <text x="336.0" y="142" fill="#ffffff">Metric3D v2</text>
+  <text x="336.0" y="164" fill="#ffffff">Depth Anything V2</text>
+  <rect x="486" y="30" width="170" height="80" rx="8" fill="#ffe3a3"/>
+  <text x="571.0" y="65" fill="#1d2b36" font-weight="600">Score as predicted</text>
+  <text x="571.0" y="87" fill="#1d2b36">metric models only</text>
+  <rect x="486" y="140" width="170" height="80" rx="8" fill="#ffe3a3"/>
+  <text x="571.0" y="175" fill="#1d2b36" font-weight="600">Score corrected</text>
+  <text x="571.0" y="197" fill="#1d2b36">scale, or scale + shift</text>
+  <rect x="716" y="45" width="168" height="160" rx="8" fill="#f9d5cc"/>
+  <text x="800.0" y="98" fill="#1d2b36" font-weight="600">Report error</text>
+  <text x="800.0" y="120" fill="#1d2b36">by cause</text>
+  <text x="800.0" y="142" fill="#1d2b36">by distance</text>
+  <text x="800.0" y="164" fill="#1d2b36">by cost</text>
+</svg>

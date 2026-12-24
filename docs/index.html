@@ -3,22 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Group project: TODO title</title>
-  <meta name="description" content="Group research project, Computer Vision and Perceptive AI, VGU 2026/27">
+  <title>Monocular depth estimation for autonomous robots</title>
+  <meta name="description" content="Group research project on monocular depth estimation for autonomous robots, indoors and outdoors. Computer Vision and Perceptive AI, VGU, 2026/27.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.png" type="image/png" sizes="180x180">
   <link rel="apple-touch-icon" href="favicon.png">
-  <!-- For formulas written as \( z = Wx + b \), remove the comment marks around the next line.
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  -->
+  <!-- Formulas are written as \( z = Wx + b \) in a sentence, or \[ ... \] on their own line. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 
 <header>
   <p>Group research project, Computer Vision &amp; Perceptive AI, VGU, winter semester 2026/27</p>
-  <h1><mark>TODO: project title</mark></h1>
-  <p>Hào, Hiếu, Trung Doan, Dũng</p>
+  <h1>Monocular depth estimation for autonomous robots, indoors and outdoors</h1>
+  <p class="lead">How far away is everything in this picture? We test how well pretrained models answer that from a single camera image.</p>
+  <ul class="team">
+    <li><a href="https://haotrinh03.github.io/">Trinh The Hao</a></li>
+    <li><a href="https://boon0710.github.io/cv-Boon0710.github.io/">Pham Minh Hieu</a></li>
+    <li><a href="https://trung2204.github.io/">Trung Doan</a></li>
+    <li><a href="https://ikeharuta.github.io/">Nguyen Dung</a></li>
+  </ul>
   <p><a>PDF report</a> &nbsp; <a href="https://github.com/Trung2204/cvpai-group-project">Code</a> &nbsp; <a>Video</a></p>
 </header>
 
@@ -29,36 +34,74 @@
   <div class="scroll"><table>
     <thead><tr><th>Milestone</th><th>Due</th><th>Where on this page</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>G1 Proposal</td><td>24 December 2026</td><td><a href="#problem">Problem</a>, <a href="#papers">papers</a>, <a href="#datasets">datasets and benchmarks</a>, <a href="#contributions">division of tasks</a></td><td><mark>TODO</mark></td></tr>
-      <tr><td>G2 Literature review</td><td>14 January 2027</td><td><a href="#related-work">Related work</a></td><td>Not started</td></tr>
-      <tr><td>G3 Experimental design</td><td>21 January 2027</td><td><a href="#questions">Research questions</a>, <a href="#method">methodology</a></td><td>Not started</td></tr>
-      <tr><td>G4 Preliminary results</td><td>17 February 2027</td><td><a href="#results">Results</a>, <a href="#discussion">discussion</a></td><td>Not started</td></tr>
-      <tr><td>G5 Final submission</td><td>2 March 2027</td><td>The whole page</td><td>Not started</td></tr>
+      <tr><td>G1 Proposal</td><td>24 December 2026</td><td><a href="#problem">Problem</a>, <a href="#papers">papers</a>, <a href="#datasets">datasets and benchmarks</a>, <a href="#contributions">division of tasks</a></td><td><strong>This version</strong></td></tr>
+      <tr><td>G2 Literature review</td><td>14 January 2027</td><td><a href="#related-work">Related work</a></td><td>Upcoming</td></tr>
+      <tr><td>G3 Experimental design</td><td>21 January 2027</td><td><a href="#questions">Research questions</a>, <a href="#method">methodology</a></td><td>Upcoming, first draft below</td></tr>
+      <tr><td>G4 Preliminary results</td><td>17 February 2027</td><td><a href="#results">Results</a>, <a href="#discussion">discussion</a></td><td>Upcoming</td></tr>
+      <tr><td>G5 Final submission</td><td>2 March 2027</td><td>The whole page</td><td>Upcoming</td></tr>
     </tbody>
   </table></div>
 
   <h2 id="abstract">1. Abstract</h2>
-  <p class="note">To be added in G5, 2 March 2027.</p>
+  <p>A robot must know how far away things are before it can move safely. Monocular depth estimation predicts that distance for every pixel of one ordinary camera image. Recent pretrained models report strong average scores on public benchmarks, but one average does not show whether an error comes from the wrong overall scale or the wrong scene shape, or at what distance it occurs.</p>
+  <p>We propose to reproduce published results of pretrained depth models, compare the models under one evaluation protocol on indoor images (NYU Depth V2) and outdoor driving images (KITTI), and then separate their errors by cause and by distance. This is the G1 proposal. No experiment has been run yet.</p>
 
   <h2 id="introduction">2. Introduction</h2>
-  <h3 id="problem">The problem and why it matters</h3>
-  <p><mark>TODO: the problem, who has it, and what goes wrong when it is not solved</mark></p>
-  <h3>Connection to an autonomous system or robot</h3>
-  <p><mark>TODO: which robot, vehicle or perception system uses this, and for what</mark></p>
+  <h3 id="problem">The problem</h3>
+  <p><strong>Input:</strong> one RGB image. <strong>Output:</strong> a depth map, which gives the distance from the camera, measured along its viewing direction, for every pixel.</p>
+  <p>The difficulty is that a single image does not fix the scale of a scene. In a pinhole camera with focal length \(f\) in pixels, an object of real height \(H\) at depth \(Z\) appears with image height \(h\):</p>
+  <p>\[ h = \frac{f\,H}{Z} \]</p>
+  <p>Doubling both \(H\) and \(Z\) leaves \(h\) unchanged. With \(f = 700\) pixels, a 1.7 m sign at 10 m and a 3.4 m sign at 20 m are both 119 pixels tall. Eigen et al. call this global scale a fundamental ambiguity of the task <a href="#ref5">[5]</a>. A model has to resolve it from what it has learned about familiar objects, perspective and the camera.</p>
+  <figure>
+    <div class="scroll"><img class="wide" src="images/scale-ambiguity.svg" width="900" height="320" alt="A camera on the left sees a 1.7 metre sign at 10 metres and a 3.4 metre sign at 20 metres. Both touch the same two rays, so they have the same size in the image."></div>
+    <figcaption>Figure 1. Two signs of different size touch the same rays, so they look identical in the image. One picture alone cannot say which one is there.</figcaption>
+  </figure>
+  <p>Models therefore make two kinds of prediction. <strong>Metric depth</strong> is given in metres. <strong>Relative depth</strong> gives the shape of the scene, but its scale is unknown. A robot that must brake or keep its distance needs metres.</p>
 
-  <h2 id="related-work">3. Related work and state-of-the-art analysis</h2>
-  <h3 id="papers">Initial papers</h3>
-  <!-- G1 asks for three to five papers. Copy a row to add one. Check every title, venue and link. -->
+  <h3 id="why">Why it matters for autonomous systems</h3>
+  <p>Depth can be measured directly with LiDAR, stereo or RGB-D cameras, but each adds cost, weight or power use. A single camera is cheap, small and already present on many robots. FastDepth showed that a depth network can run at 178 frames per second on an embedded NVIDIA Jetson TX2 GPU <a href="#ref6">[6]</a>.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Paper</th><th>Venue and year</th><th>Why it is relevant</th></tr></thead>
+    <thead><tr><th>System</th><th>What it needs depth for</th><th>What a wrong depth can cause</th><th>Closest test data</th></tr></thead>
     <tbody>
-      <tr><td><mark>TODO: title, with a link</mark> <a href="#ref1">[1]</a></td><td><mark>TODO</mark></td><td><mark>TODO</mark></td></tr>
-      <tr><td><mark>TODO: title, with a link</mark> <a href="#ref2">[2]</a></td><td><mark>TODO</mark></td><td><mark>TODO</mark></td></tr>
-      <tr><td><mark>TODO: title, with a link</mark> <a href="#ref3">[3]</a></td><td><mark>TODO</mark></td><td><mark>TODO</mark></td></tr>
+      <tr><td>Indoor mobile robot</td><td>Avoiding furniture and people, finding free floor</td><td>Collision, or stopping for no reason</td><td>NYU Depth V2</td></tr>
+      <tr><td>Robot arm</td><td>Locating objects before grasping</td><td>Missed or damaging grasp</td><td>NYU Depth V2</td></tr>
+      <tr><td>Self-driving car</td><td>Distance to vehicles and pedestrians</td><td>Braking too late</td><td>KITTI</td></tr>
+      <tr><td>Small drone</td><td>Avoiding obstacles with little payload for sensors</td><td>Crash</td><td>Neither set shows aerial views</td></tr>
     </tbody>
   </table></div>
+  <p>We focus on the first and third rows: an <strong>indoor mobile robot</strong> and a <strong>road vehicle</strong>. We treat monocular depth as a complement to range sensors, not as a proven replacement for them in safety-critical use.</p>
+
+  <h3 id="gap">What we want to find out</h3>
+  <p>A common benchmark score, \(\delta_1\), counts a pixel as correct when the prediction is within a factor of 1.25 of the truth. Suppose a pedestrian stands at 10 m and a model predicts 12 m. The factor is 12 / 10 = 1.2, so the pixel counts as correct, although the robot believes it has 2 m more than it does. A high average score is therefore not enough to judge a model for robot use. We will look at where the errors come from and at what distance they happen.</p>
+
+  <h2 id="related-work">3. Related work and state-of-the-art analysis</h2>
+  <h3 id="papers">Core papers</h3>
+  <p>These four recent papers take different routes to the scale problem. Each member reads one closely.</p>
+  <!-- Copy a row to add a paper. Check every title, venue and link. -->
+  <div class="scroll"><table>
+    <thead><tr><th>Paper</th><th>Venue</th><th>Main idea</th><th>Output</th><th>Focal length needed?</th><th>Why we chose it</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/abs/2406.09414">Depth Anything V2</a> <a href="#ref1">[1]</a><br><a href="https://github.com/DepthAnything/Depth-Anything-V2">Code</a></td><td>NeurIPS 2024</td><td>A teacher trained on 595K precise synthetic images labels 62M real images, which then train smaller students.</td><td>Relative (separate metric versions exist)</td><td>No</td><td>Shows how good the shape can be when scale is ignored. Its smallest model has 24.8M parameters.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2403.18913">UniDepth</a> <a href="#ref2">[2]</a><br><a href="https://github.com/lpiccinelli-eth/UniDepth">Code</a></td><td>CVPR 2024</td><td>Predicts the camera as well as the depth, and separates the two in its output space.</td><td>Metric</td><td>No, optional</td><td>Has to work out the scale by itself.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2404.15506">Metric3D v2</a> <a href="#ref3">[3]</a><br><a href="https://github.com/YvanYin/Metric3D">Code</a></td><td>IEEE TPAMI 2024</td><td>Converts every image to one standard "canonical" camera, then converts the depth back with the real focal length.</td><td>Metric, and surface normals</td><td>Yes</td><td>Is told the camera, so it contrasts directly with UniDepth.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2410.02073">Depth Pro</a> <a href="#ref4">[4]</a><br><a href="https://github.com/apple/ml-depth-pro">Code</a></td><td>ICLR 2025</td><td>Estimates the focal length from the image and predicts sharp, high-resolution depth.</td><td>Metric</td><td>No</td><td>Reports 0.3 s for a 2.25-megapixel depth map on a standard GPU, so speed can be weighed against accuracy.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="published">Published results we can check against</h3>
+  <p>All values are for the version of each model with a large vision transformer (ViT-L). We copied them from the papers and did not measure them ourselves. AbsRel is better when lower and \(\delta_1\) when higher.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Model</th><th>NYU AbsRel</th><th>NYU \(\delta_1\)</th><th>KITTI AbsRel</th><th>KITTI \(\delta_1\)</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>UniDepth-V, metric</td><td>0.058</td><td>0.984</td><td>0.042</td><td>0.986</td><td><a href="#ref2">[2]</a>, Tables 2 and 3</td></tr>
+      <tr><td>Metric3D v2, metric</td><td>0.063</td><td>0.975</td><td>0.052</td><td>0.974</td><td><a href="#ref3">[3]</a>, Table 1</td></tr>
+      <tr><td>Depth Anything V2, relative</td><td>0.045</td><td>0.979</td><td>0.074</td><td>0.946</td><td><a href="#ref1">[1]</a>, Table 2</td></tr>
+    </tbody>
+  </table></div>
+  <p>The rows are <strong>not directly comparable</strong>. Relative depth is scored only after its scale and shift have been fitted to the ground truth, while the two metric models get no such help. Evaluating all models under the same rules is part of our contribution. The three models were tested without training on either dataset. Depth Pro is missing because we found no NYU or KITTI result in its main comparison.</p>
+
   <h3>Literature review</h3>
-  <p class="note">To be added in G2, 14 January 2027.</p>
+  <p>For G2 (14 January 2027) we will extend the survey to 8 to 12 papers. The next candidates are Monodepth2 <a href="#ref7">[7]</a>, AdaBins <a href="#ref8">[8]</a>, DPT <a href="#ref9">[9]</a> and the first Depth Anything <a href="#ref10">[10]</a>. They show how the field moved from training on one dataset to general pretrained models.</p>
   <!-- G2: 8 to 12 papers, a close reading of at least three (at least two of them from the last
        three years), a comparison of the methods, their strengths and limitations, and the gaps.
        Each close reading covers: problem; motivation and gap; main idea; architecture and
@@ -66,55 +109,126 @@
        strengths and limitations. -->
 
   <h2 id="questions">4. Research questions and hypotheses</h2>
-  <p class="note">To be added in G3, 21 January 2027.</p>
+  <p class="note">First draft. The final version is due in G3, 21 January 2027.</p>
+  <ol>
+    <li><strong>Scale or shape?</strong> When a pretrained metric model is used indoors and outdoors without retraining, how much of its error comes from a wrong overall scale, and how much from a wrong scene shape?<br>
+      <em>Hypothesis:</em> correcting the scale of each image will reduce the error more for UniDepth, which must infer the camera, than for Metric3D v2, which is given the focal length.</li>
+    <li><strong>Near or far?</strong> How does the error change with the distance to the object?<br>
+      <em>Hypothesis:</em> the relative error will be larger in the farthest distance range than in the nearest one, on both datasets, so one average will hide a difference that matters to a robot.</li>
+  </ol>
 
   <h2 id="method">5. Methodology and experimental design</h2>
   <h3 id="datasets">Datasets and benchmarks we expect to use</h3>
-  <p><mark>TODO: each dataset or benchmark with a link, its size, and what we will measure on it</mark></p>
-  <h3>Experimental design</h3>
-  <p class="note">To be added in G3, 21 January 2027.</p>
-  <!-- G3: method, chosen datasets and measures, baselines, the part of a published result to
+  <div class="scroll"><table>
+    <thead><tr><th></th><th><a href="https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html">NYU Depth V2</a> <a href="#ref11">[11]</a></th><th><a href="https://www.cvlibs.net/datasets/kitti/eval_depth.php?benchmark=depth_prediction">KITTI depth prediction</a> <a href="#ref12">[12]</a></th></tr></thead>
+    <tbody>
+      <tr><td>Scenes</td><td>Indoor rooms, 464 scenes in 3 cities</td><td>Outdoor roads, filmed from a car</td></tr>
+      <tr><td>Depth sensor</td><td>Microsoft Kinect, dense</td><td>LiDAR, sparse</td></tr>
+      <tr><td>Published size</td><td>1,449 labelled image and depth pairs, 407,024 unlabelled frames</td><td>More than 93,000 depth maps</td></tr>
+      <tr><td>Test images we plan to use</td><td>654 (official test split)</td><td>697 (Eigen split)</td></tr>
+      <tr><td>Usual depth limit</td><td>10 m</td><td>80 m</td></tr>
+      <tr><td>Download</td><td>2.8 GB, labelled part only</td><td>2 GB for KITTI's own selected validation and test set, which we use to test our code; the Eigen split also needs raw images</td></tr>
+      <tr><td>Role in this project</td><td>Stands in for an indoor robot</td><td>Stands in for a road vehicle</td></tr>
+    </tbody>
+  </table></div>
+  <p>We use both datasets only for testing. We do not plan to train a depth model.</p>
+
+  <h3 id="measures">Measures</h3>
+  <p>For \(N\) valid pixels with true depth \(d_i\) and predicted depth \(\hat d_i\), we will report the measures commonly used since Eigen et al. <a href="#ref5">[5]</a>:</p>
+  <ul>
+    <li><strong>AbsRel</strong>, the average error as a share of the true distance: \( \frac{1}{N}\sum_i \frac{|\hat d_i - d_i|}{d_i} \)</li>
+    <li><strong>RMSE</strong>, in metres, which punishes large errors: \( \sqrt{\frac{1}{N}\sum_i (\hat d_i - d_i)^2} \)</li>
+    <li><strong>\(\delta_1\)</strong>, the share of pixels where \( \max\left(\frac{\hat d_i}{d_i}, \frac{d_i}{\hat d_i}\right) &lt; 1.25 \)</li>
+    <li><strong>Cost</strong>: number of parameters, inference time per image and GPU memory</li>
+  </ul>
+
+  <h3>Planned experiment</h3>
+  <figure>
+    <div class="scroll"><img class="wide" src="images/experiment-plan.svg" width="900" height="250" alt="Test images from NYU Depth V2 and KITTI go to the pretrained models. Predictions are scored twice, as they are and after the scale is corrected. Errors are then reported by cause, by distance range and by cost."></div>
+    <figcaption>Figure 2. Every model sees the same images and is scored by the same code.</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Reproduce.</strong> Run the released UniDepth and Metric3D v2 models on the NYU test split and compare with the <a href="#published">published values</a>. KITTI follows with the same code.</li>
+    <li><strong>Compare fairly.</strong> Score every model on the same images, valid pixels and depth limits. The metric models are scored without any correction. Depth Anything V2 is compared only on shape, where every model gets the same scale and shift fit.</li>
+    <li><strong>Separate scale from shape.</strong> For each image, multiply the metric prediction by the ratio of the median true depth to the median predicted depth, then score it again. The drop in error is the part caused by scale.</li>
+    <li><strong>Split by distance.</strong> Repeat the scores for separate distance ranges in each dataset, and show the worst failures as pictures.</li>
+  </ol>
+  <p><strong>Possible extension.</strong> If this scope proves too small, we will blur the test images in controlled steps and measure how fast each model loses accuracy, because a moving robot often takes blurred pictures. RoboDepth <a href="#ref13">[13]</a> provides a benchmark of such image corruptions to build on.</p>
+  <p>Depth Pro joins the comparison if time allows. Its public weights are a re-trained version, so we will not try to match the paper's numbers. We will publish the configuration, image lists and per-image scores so that every table can be rebuilt.</p>
+  <!-- G3: final method, datasets and measures, baselines, the part of a published result to
        reproduce, and the new runs. At least two methods must be compared. -->
+
+  <h3 id="risks">Risks</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Risk</th><th>What we will do</th></tr></thead>
+    <tbody>
+      <tr><td>Large models do not fit our hardware</td><td>Use smaller released versions and compare with the paper values for that size, or rent a cloud GPU</td></tr>
+      <tr><td>Our numbers differ from the papers</td><td>Check image crop, depth limit and valid pixels first, then report the remaining difference openly</td></tr>
+      <tr><td>KITTI raw data is too large</td><td>Report on KITTI's 2 GB selected validation set instead, and say that it is not the split used in the papers</td></tr>
+      <tr><td>Model or data licences restrict use</td><td>Record each licence, use the files for coursework only and do not redistribute them</td></tr>
+    </tbody>
+  </table></div>
 
   <h2 id="results">6. Experimental results</h2>
   <p class="note">To be added in G4, 17 February 2027.</p>
   <!-- Figure example:
   <figure>
     <img src="images/example.png" alt="What the figure shows">
-    <figcaption>Figure 1. What the reader should notice.</figcaption>
+    <figcaption>Figure 3. What the reader should notice.</figcaption>
   </figure> -->
 
   <h2 id="discussion">7. Analysis and discussion</h2>
   <p class="note">To be added in G4, 17 February 2027.</p>
 
   <h2 id="limitations">8. Limitations and ethical considerations</h2>
-  <p class="note">To be added in G5, 2 March 2027.</p>
+  <p>Limits we already know. The full discussion follows in G5, 2 March 2027.</p>
+  <ul>
+    <li><strong>Datasets are not robots.</strong> Good scores on NYU and KITTI images do not show that a robot would drive safely.</li>
+    <li><strong>Narrow coverage.</strong> NYU comes from three cities and KITTI from one region of Germany. Neither represents Vietnamese streets or homes.</li>
+    <li><strong>Imperfect ground truth.</strong> Kinect and LiDAR both miss or distort some surfaces, such as glass, so those pixels cannot be judged reliably.</li>
+    <li><strong>Privacy.</strong> Street images can show people and vehicles. We will use the public datasets as released and collect no images of our own.</li>
+  </ul>
 
   <h2 id="conclusion">9. Conclusion and future work</h2>
   <p class="note">To be added in G5, 2 March 2027.</p>
 
   <h2 id="references">10. References</h2>
   <ol>
-    <li id="ref1"><mark>TODO: authors, title, venue, year, link</mark></li>
-    <li id="ref2"><mark>TODO</mark></li>
-    <li id="ref3"><mark>TODO</mark></li>
+    <li id="ref1">L. Yang, B. Kang, Z. Huang, Z. Zhao, X. Xu, J. Feng and H. Zhao. <a href="https://arxiv.org/abs/2406.09414">Depth Anything V2</a>. NeurIPS, 2024.</li>
+    <li id="ref2">L. Piccinelli, Y.-H. Yang, C. Sakaridis, M. Segu, S. Li, L. Van Gool and F. Yu. <a href="https://arxiv.org/abs/2403.18913">UniDepth: Universal Monocular Metric Depth Estimation</a>. CVPR, 2024.</li>
+    <li id="ref3">M. Hu, W. Yin, C. Zhang, Z. Cai, X. Long, H. Chen, K. Wang, G. Yu, C. Shen and S. Shen. <a href="https://arxiv.org/abs/2404.15506">Metric3D v2: A Versatile Monocular Geometric Foundation Model for Zero-Shot Metric Depth and Surface Normal Estimation</a>. IEEE TPAMI, 2024.</li>
+    <li id="ref4">A. Bochkovskii, A. Delaunoy, H. Germain, M. Santos, Y. Zhou, S. R. Richter and V. Koltun. <a href="https://arxiv.org/abs/2410.02073">Depth Pro: Sharp Monocular Metric Depth in Less Than a Second</a>. ICLR, 2025.</li>
+    <li id="ref5">D. Eigen, C. Puhrsch and R. Fergus. <a href="https://arxiv.org/abs/1406.2283">Depth Map Prediction from a Single Image using a Multi-Scale Deep Network</a>. NeurIPS, 2014.</li>
+    <li id="ref6">D. Wofk, F. Ma, T.-J. Yang, S. Karaman and V. Sze. <a href="https://arxiv.org/abs/1903.03273">FastDepth: Fast Monocular Depth Estimation on Embedded Systems</a>. ICRA, 2019.</li>
+    <li id="ref7">C. Godard, O. Mac Aodha, M. Firman and G. Brostow. <a href="https://arxiv.org/abs/1806.01260">Digging Into Self-Supervised Monocular Depth Estimation</a>. ICCV, 2019.</li>
+    <li id="ref8">S. F. Bhat, I. Alhashim and P. Wonka. <a href="https://arxiv.org/abs/2011.14141">AdaBins: Depth Estimation Using Adaptive Bins</a>. CVPR, 2021.</li>
+    <li id="ref9">R. Ranftl, A. Bochkovskiy and V. Koltun. <a href="https://arxiv.org/abs/2103.13413">Vision Transformers for Dense Prediction</a>. ICCV, 2021.</li>
+    <li id="ref10">L. Yang, B. Kang, Z. Huang, X. Xu, J. Feng and H. Zhao. <a href="https://arxiv.org/abs/2401.10891">Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data</a>. CVPR, 2024.</li>
+    <li id="ref11">N. Silberman, D. Hoiem, P. Kohli and R. Fergus. <a href="https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html">Indoor Segmentation and Support Inference from RGBD Images</a>. ECCV, 2012.</li>
+    <li id="ref12">J. Uhrig, N. Schneider, L. Schneider, U. Franke, T. Brox and A. Geiger. <a href="https://www.cvlibs.net/datasets/kitti/eval_depth.php?benchmark=depth_prediction">Sparsity Invariant CNNs</a>. 3DV, 2017.</li>
+    <li id="ref13">L. Kong, S. Xie, H. Hu, L. X. Ng, B. R. Cottereau and W. T. Ooi. <a href="https://arxiv.org/abs/2310.15171">RoboDepth: Robust Out-of-Distribution Depth Estimation under Corruptions</a>. NeurIPS, 2023.</li>
   </ol>
 
   <h2 id="contributions">Individual contribution statement</h2>
-  <!-- For G1 this is the first division of tasks. For G5, rewrite it as what each member did. -->
+  <p>This is our first division of tasks. For G5 we will replace it with what each member did.</p>
+  <!-- G5: rewrite this table as what each member did. -->
   <div class="scroll"><table>
-    <thead><tr><th>Member</th><th>Planned tasks</th></tr></thead>
+    <thead><tr><th>Member</th><th>Close reading</th><th>Also surveys</th><th>Planned work</th></tr></thead>
     <tbody>
-      <tr><td>Hào <mark>TODO: full name</mark></td><td><mark>TODO</mark></td></tr>
-      <tr><td>Hiếu <mark>TODO: full name</mark></td><td><mark>TODO</mark></td></tr>
-      <tr><td>Trung Doan</td><td><mark>TODO</mark></td></tr>
-      <tr><td>Dũng <mark>TODO: full name</mark></td><td><mark>TODO</mark></td></tr>
+      <tr><td><a href="https://haotrinh03.github.io/">Trinh The Hao</a></td><td>Depth Anything V2</td><td>Depth Anything</td><td>Run Depth Anything V2. Write the shared scoring code: measures, scale correction and distance ranges.</td></tr>
+      <tr><td><a href="https://boon0710.github.io/cv-Boon0710.github.io/">Pham Minh Hieu</a></td><td>UniDepth</td><td>Monodepth2</td><td>Reproduce UniDepth. Prepare the NYU and KITTI test images and ground truth.</td></tr>
+      <tr><td><a href="https://trung2204.github.io/">Trung Doan</a></td><td>Metric3D v2</td><td>AdaBins</td><td>Reproduce Metric3D v2. Maintain the repository and this results page.</td></tr>
+      <tr><td><a href="https://ikeharuta.github.io/">Nguyen Dung</a></td><td>Depth Pro</td><td>DPT</td><td>Measure running time and memory for all models. Collect and explain the failure cases.</td></tr>
     </tbody>
   </table></div>
+  <p>Every member also checks one other member's work and learns all four methods for the individual defence.</p>
 
   <h2 id="ai-disclosure">AI Disclosure Statement</h2>
-  <p>The empty template of this page (layout and section headings) was set up with Claude (Anthropic).</p>
-  <p><mark>TODO: every other use of an AI tool by any member: tool, what it was used for, and how the output was checked</mark></p>
+  <ul>
+    <li><strong>Claude (Anthropic)</strong> set up this page, drafted the text of this proposal and both figures from the team's topic and paper list, suggested the draft research questions and task division, and checked the cited numbers against the papers.</li>
+    <li><strong>ChatGPT (OpenAI)</strong> helped the team find the papers and explore applications and datasets.</li>
+  </ul>
+  <p>The team chose the topic and is responsible for everything on this page. No experimental result is reported yet. We will update this statement at each milestone.</p>
 </main>
 
 <footer>Lecturer: Dr. Thanh-Sach Le</footer>

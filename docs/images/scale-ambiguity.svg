@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" fill="#1d2b36">
+  <rect width="900" height="320" rx="8" fill="#eaf8fb"/>
+  <!-- the two rays from the camera: 50 px apart from the axis at 10 m, 100 px at 20 m -->
+  <path d="M90 160L750 50M90 160L750 270" stroke="#c93c20" stroke-width="2" stroke-dasharray="7 6"/>
+  <!-- camera -->
+  <rect x="30" y="138" width="52" height="44" rx="6" fill="#1d2b36"/><path d="M82 148l14-8v40l-14-8z" fill="#1d2b36"/>
+  <text x="26" y="210">Camera</text>
+  <!-- small sign at 10 m -->
+  <rect x="384" y="110" width="12" height="100" fill="#0a62b8"/>
+  <text x="330" y="86" font-weight="600">1.7 m sign</text>
+  <!-- large sign at 20 m -->
+  <rect x="684" y="60" width="12" height="200" fill="#2f9e62"/>
+  <text x="712" y="152" font-weight="600">3.4 m sign</text><text x="712" y="176">twice as tall</text>
+  <!-- distances -->
+  <g stroke="#566673" stroke-width="2"><path d="M90 292H690"/><path d="M90 285v14M390 285v14M690 285v14"/></g>
+  <g fill="#566673" text-anchor="middle"><text x="240" y="282">10 m</text><text x="540" y="282">10 m more</text></g>
+</svg>
