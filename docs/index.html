@@ -34,7 +34,7 @@
   <div class="scroll"><table>
     <thead><tr><th>Milestone</th><th>Due</th><th>Where on this page</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>G1 Proposal</td><td>24 December 2026</td><td><a href="#problem">Problem</a>, <a href="#papers">papers</a>, <a href="#datasets">datasets and benchmarks</a>, <a href="#contributions">division of tasks</a></td><td><strong>This version</strong></td></tr>
+      <tr><td>G1 Proposal</td><td>24 December 2026</td><td><a href="#problem">Problem</a>, <a href="#papers">papers</a>, <a href="#datasets">datasets and benchmarks</a>, <a href="#contributions">division of tasks</a></td><td><strong>This version</strong>, submitted for topic approval</td></tr>
       <tr><td>G2 Literature review</td><td>14 January 2027</td><td><a href="#related-work">Related work</a></td><td>Upcoming</td></tr>
       <tr><td>G3 Experimental design</td><td>21 January 2027</td><td><a href="#questions">Research questions</a>, <a href="#method">methodology</a></td><td>Upcoming, first draft below</td></tr>
       <tr><td>G4 Preliminary results</td><td>17 February 2027</td><td><a href="#results">Results</a>, <a href="#discussion">discussion</a></td><td>Upcoming</td></tr>
@@ -73,18 +73,19 @@
 
   <h3 id="gap">What we want to find out</h3>
   <p>A common benchmark score, \(\delta_1\), counts a pixel as correct when the prediction is within a factor of 1.25 of the truth. Suppose a pedestrian stands at 10 m and a model predicts 12 m. The factor is 12 / 10 = 1.2, so the pixel counts as correct, although the robot believes it has 2 m more than it does. A high average score is therefore not enough to judge a model for robot use. We will look at where the errors come from and at what distance they happen.</p>
+  <p>The closest work we found is a 2026 preprint by Jiang <a href="#ref14">[14]</a>. It tests recent models on 10 indoor scenes of the Middlebury 2014 dataset. Correcting the scale of each image reduced the AbsRel error of Metric3D v2 from 57% to 4%, so nearly all of the error there was scale. That study covers neither driving scenes, nor NYU or KITTI, nor error by distance. We will examine those cases.</p>
 
   <h2 id="related-work">3. Related work and state-of-the-art analysis</h2>
   <h3 id="papers">Core papers</h3>
   <p>These four recent papers take different routes to the scale problem. Each member reads one closely.</p>
   <!-- Copy a row to add a paper. Check every title, venue and link. -->
   <div class="scroll"><table>
-    <thead><tr><th>Paper</th><th>Venue</th><th>Main idea</th><th>Output</th><th>Focal length needed?</th><th>Why we chose it</th></tr></thead>
+    <thead><tr><th>Paper</th><th>Published</th><th>Main idea</th><th>Output</th><th>Focal length needed?</th><th>Role in our project</th></tr></thead>
     <tbody>
-      <tr><td><a href="https://arxiv.org/abs/2406.09414">Depth Anything V2</a> <a href="#ref1">[1]</a><br><a href="https://github.com/DepthAnything/Depth-Anything-V2">Code</a></td><td>NeurIPS 2024</td><td>A teacher trained on 595K precise synthetic images labels 62M real images, which then train smaller students.</td><td>Relative (separate metric versions exist)</td><td>No</td><td>Shows how good the shape can be when scale is ignored. Its smallest model has 24.8M parameters.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2403.18913">UniDepth</a> <a href="#ref2">[2]</a><br><a href="https://github.com/lpiccinelli-eth/UniDepth">Code</a></td><td>CVPR 2024</td><td>Predicts the camera as well as the depth, and separates the two in its output space.</td><td>Metric</td><td>No, optional</td><td>Has to work out the scale by itself.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2404.15506">Metric3D v2</a> <a href="#ref3">[3]</a><br><a href="https://github.com/YvanYin/Metric3D">Code</a></td><td>IEEE TPAMI 2024</td><td>Converts every image to one standard "canonical" camera, then converts the depth back with the real focal length.</td><td>Metric, and surface normals</td><td>Yes</td><td>Is told the camera, so it contrasts directly with UniDepth.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2410.02073">Depth Pro</a> <a href="#ref4">[4]</a><br><a href="https://github.com/apple/ml-depth-pro">Code</a></td><td>ICLR 2025</td><td>Estimates the focal length from the image and predicts sharp, high-resolution depth.</td><td>Metric</td><td>No</td><td>Reports 0.3 s for a 2.25-megapixel depth map on a standard GPU, so speed can be weighed against accuracy.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2406.09414">Depth Anything V2</a> <a href="#ref1">[1]</a><br><a href="https://github.com/DepthAnything/Depth-Anything-V2">Code</a></td><td>NeurIPS 2024<br>(arXiv June 2024)</td><td>A teacher trained on 595K precise synthetic images labels 62M real images, which then train smaller students.</td><td>Relative (separate metric versions exist)</td><td>No</td><td>Reference for scene shape when scale is ignored. Its smallest model has only 24.8M parameters.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2403.18913">UniDepth</a> <a href="#ref2">[2]</a><br><a href="https://github.com/lpiccinelli-eth/UniDepth">Code</a></td><td>CVPR 2024<br>(arXiv March 2024)</td><td>Predicts the camera as well as the depth, and separates the two in its output space.</td><td>Metric</td><td>No, optional</td><td>Can run with or without the true camera, so we can measure what knowing the camera is worth.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2404.15506">Metric3D v2</a> <a href="#ref3">[3]</a><br><a href="https://github.com/YvanYin/Metric3D">Code</a></td><td>IEEE TPAMI 2024<br>(arXiv April 2024)</td><td>Converts every image to one standard "canonical" camera, then converts the depth back with the real focal length.</td><td>Metric, and surface normals</td><td>Yes</td><td>Always relies on the true focal length, a different answer to the scale problem.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2410.02073">Depth Pro</a> <a href="#ref4">[4]</a><br><a href="https://github.com/apple/ml-depth-pro">Code</a></td><td>ICLR 2025<br>(arXiv October 2024)</td><td>Estimates the focal length from the image and predicts sharp, high-resolution depth.</td><td>Metric</td><td>No</td><td>Estimates the camera itself and is built for speed: 0.3 s for a 2.25-megapixel depth map on a standard GPU. Optional in our experiment.</td></tr>
     </tbody>
   </table></div>
 
@@ -93,15 +94,28 @@
   <div class="scroll"><table>
     <thead><tr><th>Model</th><th>NYU AbsRel</th><th>NYU \(\delta_1\)</th><th>KITTI AbsRel</th><th>KITTI \(\delta_1\)</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>UniDepth-V, metric</td><td>0.058</td><td>0.984</td><td>0.042</td><td>0.986</td><td><a href="#ref2">[2]</a>, Tables 2 and 3</td></tr>
-      <tr><td>Metric3D v2, metric</td><td>0.063</td><td>0.975</td><td>0.052</td><td>0.974</td><td><a href="#ref3">[3]</a>, Table 1</td></tr>
+      <tr><td>UniDepth, metric, true camera given</td><td>0.058</td><td>0.984</td><td>0.042</td><td>0.986</td><td><a href="#ref2">[2]</a>, Tables 7 and 8</td></tr>
+      <tr><td>UniDepth, metric, camera predicted</td><td>0.060</td><td>0.983</td><td>0.042</td><td>0.986</td><td><a href="#ref2">[2]</a>, Tables 7 and 8</td></tr>
+      <tr><td>Metric3D v2, metric, true focal length given</td><td>0.063</td><td>0.975</td><td>0.052</td><td>0.974</td><td><a href="#ref3">[3]</a>, Table 1</td></tr>
       <tr><td>Depth Anything V2, relative</td><td>0.045</td><td>0.979</td><td>0.074</td><td>0.946</td><td><a href="#ref1">[1]</a>, Table 2</td></tr>
     </tbody>
   </table></div>
-  <p>The rows are <strong>not directly comparable</strong>. Relative depth is scored only after its scale and shift have been fitted to the ground truth, while the two metric models get no such help. Evaluating all models under the same rules is part of our contribution. The three models were tested without training on either dataset. Depth Pro is missing because we found no NYU or KITTI result in its main comparison.</p>
+  <p>The rows are <strong>not directly comparable</strong>. Relative depth is scored only after its scale and shift have been fitted to the ground truth, while the two metric models get no such help. Evaluating all models under the same rules is part of our contribution. The authors tested all three models without training them on either dataset. Depth Pro is missing because we found no NYU or KITTI result in its main comparison.</p>
 
   <h3>Literature review</h3>
-  <p>For G2 (14 January 2027) we will extend the survey to 8 to 12 papers. The next candidates are Monodepth2 <a href="#ref7">[7]</a>, AdaBins <a href="#ref8">[8]</a>, DPT <a href="#ref9">[9]</a> and the first Depth Anything <a href="#ref10">[10]</a>. They show how the field moved from training on one dataset to general pretrained models.</p>
+  <p>For G2 (14 January 2027) we plan to survey the four core papers and these seven, 11 in total. Together they show how the field moved from training on one dataset to large pretrained models.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Paper</th><th>Published</th><th>What it adds to the survey</th></tr></thead>
+    <tbody>
+      <tr><td>Monodepth2 <a href="#ref7">[7]</a></td><td>ICCV 2019</td><td>Learns depth from video or stereo pairs without depth labels</td></tr>
+      <tr><td>AdaBins <a href="#ref8">[8]</a></td><td>CVPR 2021</td><td>Strong model trained and tested on the same dataset, the approach before general pretrained models</td></tr>
+      <tr><td>DPT <a href="#ref9">[9]</a></td><td>ICCV 2021</td><td>Vision transformer for dense prediction, whose decoder Depth Anything builds on</td></tr>
+      <tr><td>Depth Anything <a href="#ref10">[10]</a></td><td>CVPR 2024</td><td>Training on large amounts of unlabelled images, the basis of version 2</td></tr>
+      <tr><td>UniDepthV2 <a href="#ref15">[15]</a></td><td>arXiv, February 2025</td><td>Successor of UniDepth with a simpler design and an uncertainty output</td></tr>
+      <tr><td>Depth Anything 3 <a href="#ref16">[16]</a></td><td>ICLR 2026</td><td>Newest of the family, which predicts geometry from one or many images</td></tr>
+      <tr><td>Jetson benchmark <a href="#ref14">[14]</a></td><td>arXiv, October 2026</td><td>Closest to our question: accuracy with and without scale correction on robot hardware</td></tr>
+    </tbody>
+  </table></div>
   <!-- G2: 8 to 12 papers, a close reading of at least three (at least two of them from the last
        three years), a comparison of the methods, their strengths and limitations, and the gaps.
        Each close reading covers: problem; motivation and gap; main idea; architecture and
@@ -112,7 +126,7 @@
   <p class="note">First draft. The final version is due in G3, 21 January 2027.</p>
   <ol>
     <li><strong>Scale or shape?</strong> When a pretrained metric model is used indoors and outdoors without retraining, how much of its error comes from a wrong overall scale, and how much from a wrong scene shape?<br>
-      <em>Hypothesis:</em> correcting the scale of each image will reduce the error more for UniDepth, which must infer the camera, than for Metric3D v2, which is given the focal length.</li>
+      <em>Hypothesis:</em> correcting the scale of each image will clearly reduce the error of every metric model, and UniDepth will gain more from it when it must predict the camera than when it is given the true one.</li>
     <li><strong>Near or far?</strong> How does the error change with the distance to the object?<br>
       <em>Hypothesis:</em> the relative error will be larger in the farthest distance range than in the nearest one, on both datasets, so one average will hide a difference that matters to a robot.</li>
   </ol>
@@ -125,9 +139,9 @@
       <tr><td>Scenes</td><td>Indoor rooms, 464 scenes in 3 cities</td><td>Outdoor roads, filmed from a car</td></tr>
       <tr><td>Depth sensor</td><td>Microsoft Kinect, dense</td><td>LiDAR, sparse</td></tr>
       <tr><td>Published size</td><td>1,449 labelled image and depth pairs, 407,024 unlabelled frames</td><td>More than 93,000 depth maps</td></tr>
-      <tr><td>Test images we plan to use</td><td>654 (official test split)</td><td>697 (Eigen split)</td></tr>
-      <tr><td>Usual depth limit</td><td>10 m</td><td>80 m</td></tr>
-      <tr><td>Download</td><td>2.8 GB, labelled part only</td><td>2 GB for KITTI's own selected validation and test set, which we use to test our code; the Eigen split also needs raw images</td></tr>
+      <tr><td>Test images we plan to use</td><td>654 (official test split)</td><td>652 (Eigen split, using the improved depth maps that exist for 652 of its 697 images)</td></tr>
+      <tr><td>Usual depth limit <a href="#ref8">[8]</a></td><td>10 m</td><td>80 m</td></tr>
+      <tr><td>Download</td><td>2.8 GB, labelled part only</td><td>14 GB of depth maps, plus the raw images of the test drives. We first test our code on KITTI's own 2 GB selected set.</td></tr>
       <tr><td>Role in this project</td><td>Stands in for an indoor robot</td><td>Stands in for a road vehicle</td></tr>
     </tbody>
   </table></div>
@@ -148,12 +162,13 @@
     <figcaption>Figure 2. Every model sees the same images and is scored by the same code.</figcaption>
   </figure>
   <ol>
-    <li><strong>Reproduce.</strong> Run the released UniDepth and Metric3D v2 models on the NYU test split and compare with the <a href="#published">published values</a>. KITTI follows with the same code.</li>
-    <li><strong>Compare fairly.</strong> Score every model on the same images, valid pixels and depth limits. The metric models are scored without any correction. Depth Anything V2 is compared only on shape, where every model gets the same scale and shift fit.</li>
-    <li><strong>Separate scale from shape.</strong> For each image, multiply the metric prediction by the ratio of the median true depth to the median predicted depth, then score it again. The drop in error is the part caused by scale.</li>
-    <li><strong>Split by distance.</strong> Repeat the scores for separate distance ranges in each dataset, and show the worst failures as pictures.</li>
+    <li><strong>Reproduce.</strong> Run the released UniDepth and Metric3D v2 models on the NYU test split and compare with the <a href="#published">published values</a>. KITTI follows with the same code. Before running, we will fix how close a number must be to count as reproduced.</li>
+    <li><strong>Compare fairly.</strong> Score every model on the same images, valid pixels and depth limits. The metric models are scored without any correction. Depth Anything V2 outputs relative inverse depth, so it is compared only on shape: every prediction is converted to inverse depth and gets the same scale and shift fit.</li>
+    <li><strong>Separate scale from shape.</strong> For each image, multiply the metric prediction by the ratio of the median true depth to the median predicted depth, then score it again. The drop in error is the part caused by scale. UniDepth runs twice, with the true camera and with its own estimate. This changes only one thing, so it is a fairer test than comparing two different models.</li>
+    <li><strong>Split by distance.</strong> Repeat the scores by true distance, for example 0 to 2, 2 to 4 and 4 to 10 m on NYU, and 0 to 10, 10 to 30 and 30 to 80 m on KITTI. Show the worst failures as pictures.</li>
   </ol>
-  <p><strong>Potential extra work, not a commitment.</strong> If time allows and the plan above proves too small, we may also blur the test images in controlled steps and measure how fast each model loses accuracy, because a moving robot often takes blurred pictures. RoboDepth <a href="#ref13">[13]</a> provides a benchmark of such image corruptions to build on.</p>
+  <p><strong>Feasibility.</strong> The experiment only runs pretrained models, so no training is needed. The UniDepth paper reports 146 ms per image for its largest version on an RTX 3090 GPU. At that speed, one pass over all 1,306 test images takes about 3 minutes.</p>
+  <p><strong>Potential extra work, not a commitment.</strong> If time allows and the plan above proves too small, we may also blur the test images in controlled steps and measure how fast each model loses accuracy, because a moving robot often takes blurred pictures. RoboDepth <a href="#ref13">[13]</a> provides benchmarks of corrupted images for both KITTI and NYU, and motion blur is one of its corruptions.</p>
   <p>Depth Pro joins the comparison if time allows. Its public weights are a re-trained version, so we will not try to match the paper's numbers. We will publish the configuration, image lists and per-image scores so that every table can be rebuilt.</p>
   <!-- G3: final method, datasets and measures, baselines, the part of a published result to
        reproduce, and the new runs. At least two methods must be compared. -->
@@ -196,7 +211,7 @@
   <ol>
     <li id="ref1">L. Yang, B. Kang, Z. Huang, Z. Zhao, X. Xu, J. Feng and H. Zhao. <a href="https://arxiv.org/abs/2406.09414">Depth Anything V2</a>. NeurIPS, 2024.</li>
     <li id="ref2">L. Piccinelli, Y.-H. Yang, C. Sakaridis, M. Segu, S. Li, L. Van Gool and F. Yu. <a href="https://arxiv.org/abs/2403.18913">UniDepth: Universal Monocular Metric Depth Estimation</a>. CVPR, 2024.</li>
-    <li id="ref3">M. Hu, W. Yin, C. Zhang, Z. Cai, X. Long, H. Chen, K. Wang, G. Yu, C. Shen and S. Shen. <a href="https://arxiv.org/abs/2404.15506">Metric3D v2: A Versatile Monocular Geometric Foundation Model for Zero-Shot Metric Depth and Surface Normal Estimation</a>. IEEE TPAMI, 2024.</li>
+    <li id="ref3">M. Hu, W. Yin, C. Zhang, Z. Cai, X. Long, H. Chen, K. Wang, G. Yu, C. Shen and S. Shen. <a href="https://arxiv.org/abs/2404.15506">Metric3D v2: A Versatile Monocular Geometric Foundation Model for Zero-Shot Metric Depth and Surface Normal Estimation</a>. IEEE Transactions on Pattern Analysis and Machine Intelligence, 46(12), 10579&ndash;10596, 2024.</li>
     <li id="ref4">A. Bochkovskii, A. Delaunoy, H. Germain, M. Santos, Y. Zhou, S. R. Richter and V. Koltun. <a href="https://arxiv.org/abs/2410.02073">Depth Pro: Sharp Monocular Metric Depth in Less Than a Second</a>. ICLR, 2025.</li>
     <li id="ref5">D. Eigen, C. Puhrsch and R. Fergus. <a href="https://arxiv.org/abs/1406.2283">Depth Map Prediction from a Single Image using a Multi-Scale Deep Network</a>. NeurIPS, 2014.</li>
     <li id="ref6">D. Wofk, F. Ma, T.-J. Yang, S. Karaman and V. Sze. <a href="https://arxiv.org/abs/1903.03273">FastDepth: Fast Monocular Depth Estimation on Embedded Systems</a>. ICRA, 2019.</li>
@@ -206,7 +221,10 @@
     <li id="ref10">L. Yang, B. Kang, Z. Huang, X. Xu, J. Feng and H. Zhao. <a href="https://arxiv.org/abs/2401.10891">Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data</a>. CVPR, 2024.</li>
     <li id="ref11">N. Silberman, D. Hoiem, P. Kohli and R. Fergus. <a href="https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html">Indoor Segmentation and Support Inference from RGBD Images</a>. ECCV, 2012.</li>
     <li id="ref12">J. Uhrig, N. Schneider, L. Schneider, U. Franke, T. Brox and A. Geiger. <a href="https://www.cvlibs.net/datasets/kitti/eval_depth.php?benchmark=depth_prediction">Sparsity Invariant CNNs</a>. 3DV, 2017.</li>
-    <li id="ref13">L. Kong, S. Xie, H. Hu, L. X. Ng, B. R. Cottereau and W. T. Ooi. <a href="https://arxiv.org/abs/2310.15171">RoboDepth: Robust Out-of-Distribution Depth Estimation under Corruptions</a>. NeurIPS, 2023.</li>
+    <li id="ref13">L. Kong, S. Xie, H. Hu, L. X. Ng, B. R. Cottereau and W. T. Ooi. <a href="https://arxiv.org/abs/2310.15171">RoboDepth: Robust Out-of-Distribution Depth Estimation under Corruptions</a>. NeurIPS Datasets and Benchmarks Track, 2023.</li>
+    <li id="ref14">L. Jiang. <a href="https://arxiv.org/abs/2610.27199">Which Depth Estimator for Jetson AGX Orin? A 2026 Benchmark of Monocular and Stereo Methods</a>. arXiv:2610.27199, 2026. Preprint.</li>
+    <li id="ref15">L. Piccinelli, C. Sakaridis, Y.-H. Yang, M. Segu, S. Li, W. Abbeloos and L. Van Gool. <a href="https://arxiv.org/abs/2502.20110">UniDepthV2: Universal Monocular Metric Depth Estimation Made Simpler</a>. arXiv:2502.20110, 2025.</li>
+    <li id="ref16">H. Lin, S. Chen, J. Liew, D. Y. Chen, Z. Li, G. Shi, J. Feng and B. Kang. <a href="https://arxiv.org/abs/2511.10647">Depth Anything 3: Recovering the Visual Space from Any Views</a>. ICLR, 2026.</li>
   </ol>
 
   <h2 id="contributions">Individual contribution statement</h2>
@@ -224,11 +242,19 @@
   <p>Every member also checks one other member's work and learns all four methods for the individual defence.</p>
 
   <h2 id="ai-disclosure">AI Disclosure Statement</h2>
-  <ul>
-    <li><strong>Claude (Anthropic)</strong> set up this page, drafted the text of this proposal and both figures from the team's topic and paper list, suggested the draft research questions and task division, and checked the cited numbers against the papers.</li>
-    <li><strong>ChatGPT (OpenAI)</strong> helped the team find the papers and explore applications and datasets.</li>
-  </ul>
-  <p>The team chose the topic and is responsible for everything on this page. No experimental result is reported yet. We will update this statement at each milestone.</p>
+  <!-- Update this table at every milestone. Name every tool that any member used. -->
+  <div class="scroll"><table>
+    <tbody>
+      <tr><th>Module</th><td>Computer Vision &amp; Perceptive AI, Master of Computer Science, VGU</td></tr>
+      <tr><th>Assessment component</th><td>Group project, milestone G1 (proposal), 24 December 2026</td></tr>
+      <tr><th>Team</th><td>Trịnh Thế Hào, Phạm Minh Hiếu, Đoàn Minh Trung, Nguyễn Dũng</td></tr>
+      <tr><th>AI tools used</th><td>Claude (Anthropic, Claude Opus 5.6) and ChatGPT (OpenAI)</td></tr>
+      <tr><th>Purpose of use</th><td><strong>Claude:</strong> compared candidate topics, drafted the proposal text, suggested the draft research questions and the task division, drew both figures, built this web page, and checked the cited numbers against the papers.<br><strong>ChatGPT:</strong> helped to find papers and to explore applications and datasets.</td></tr>
+      <tr><th>Parts affected</th><td>All sections of this page, both figures, the web design and the repository's README</td></tr>
+      <tr><th>Work by the team</th><td>Proposed the topic and the paper list, chose the final topic and its scope, and reviewed and approved this proposal</td></tr>
+    </tbody>
+  </table></div>
+  <p>The team is responsible for everything on this page. No experiment has been run and no result of our own is reported yet.</p>
 </main>
 
 <footer>Lecturer: Dr. Thanh-Sach Le</footer>

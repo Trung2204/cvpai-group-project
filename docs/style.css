@@ -50,3 +50,4 @@ figcaption, caption { color: var(--soft); font-size: 15px; text-align: left; }
   img.wide { max-width: none; width: 640px; }
 }
 main li { margin-bottom: 6px; }
+tbody th { white-space: nowrap; padding-right: 24px; }
