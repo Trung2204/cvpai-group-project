@@ -153,7 +153,7 @@
     <li><strong>Separate scale from shape.</strong> For each image, multiply the metric prediction by the ratio of the median true depth to the median predicted depth, then score it again. The drop in error is the part caused by scale.</li>
     <li><strong>Split by distance.</strong> Repeat the scores for separate distance ranges in each dataset, and show the worst failures as pictures.</li>
   </ol>
-  <p><strong>Possible extension.</strong> If this scope proves too small, we will blur the test images in controlled steps and measure how fast each model loses accuracy, because a moving robot often takes blurred pictures. RoboDepth <a href="#ref13">[13]</a> provides a benchmark of such image corruptions to build on.</p>
+  <p><strong>Potential extra work, not a commitment.</strong> If time allows and the plan above proves too small, we may also blur the test images in controlled steps and measure how fast each model loses accuracy, because a moving robot often takes blurred pictures. RoboDepth <a href="#ref13">[13]</a> provides a benchmark of such image corruptions to build on.</p>
   <p>Depth Pro joins the comparison if time allows. Its public weights are a re-trained version, so we will not try to match the paper's numbers. We will publish the configuration, image lists and per-image scores so that every table can be rebuilt.</p>
   <!-- G3: final method, datasets and measures, baselines, the part of a published result to
        reproduce, and the new runs. At least two methods must be compared. -->
